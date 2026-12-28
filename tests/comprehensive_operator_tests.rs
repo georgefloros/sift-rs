@@ -483,6 +483,7 @@ mod comprehensive_tests {
 
     // Test 9: $where Operator Tests
     #[test]
+    #[cfg(feature = "where")]
     fn test_where_operator() {
         // Simple property comparison
         let simple_data = json!({"a": 10, "b": 5});

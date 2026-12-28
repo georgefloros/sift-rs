@@ -58,6 +58,7 @@ impl OperatorRegistry {
         use crate::operation_modules::regex_operation::RegexOperator;
         use crate::operation_modules::size_operation::SizeOperator;
         use crate::operation_modules::type_operation::TypeOperator;
+        #[cfg(feature = "where")]
         use crate::operation_modules::where_operation::WhereOperator;
         use crate::operations::*;
 
@@ -80,6 +81,7 @@ impl OperatorRegistry {
         self.register("$type".to_string(), Box::new(TypeOperator));
         self.register("$elemMatch".to_string(), Box::new(ElemMatchOperator));
         self.register("$nor".to_string(), Box::new(NorOperator));
+        #[cfg(feature = "where")]
         self.register("$where".to_string(), Box::new(WhereOperator));
     }
 }

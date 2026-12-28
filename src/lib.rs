@@ -33,6 +33,7 @@
 pub mod core;
 pub mod operations;
 pub mod query;
+pub mod strict;
 pub mod utils;
 
 // Import modular operations
@@ -43,6 +44,7 @@ pub mod operation_modules {
     pub mod exists_operation;
     pub mod regex_operation;
     pub mod mod_operation;
+    #[cfg(feature = "where")]
     pub mod where_operation;
     pub mod type_operation;
 }
@@ -54,9 +56,7 @@ pub use operation_modules::logic_operations::{AndOperator, OrOperator, NorOperat
 pub use operation_modules::exists_operation::ExistsOperator;
 pub use operation_modules::regex_operation::RegexOperator;
 pub use operation_modules::mod_operation::ModOperator;
-#[cfg(feature = "server")]
-pub use operation_modules::where_operation::WhereOperator;
-#[cfg(not(feature = "server"))]
+#[cfg(feature = "where")]
 pub use operation_modules::where_operation::WhereOperator;
 pub use operation_modules::type_operation::TypeOperator;
 

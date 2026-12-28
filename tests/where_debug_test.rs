@@ -1,3 +1,4 @@
+#![cfg(feature = "where")]
 #[cfg(test)]
 mod where_debug_tests {
     use sift_rs::sift;

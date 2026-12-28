@@ -27,8 +27,30 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-sift-rs = "0.1"
+sift-rs = { git = "https://github.com/georgefloros/sift-rs", rev = "<commit>", default-features = false }
 serde_json = "1.0"
+```
+
+Use the git dependency and pin a commit: `sift-rs` on crates.io resolves to `sift_rs`, a different project.
+
+Features (both on by default): `server` is the API server, `where` is the `$where` operator, which brings in the Boa
+JavaScript engine. A program that only filters needs neither.
+
+### Strict Queries
+
+`sift` is lenient: `"12"` equals `12`, and `$and` next to `$or` means *or*. `strict::Filter` follows MongoDB: everything
+at one level must match, types are never mixed, negations are exact opposites, and `$where` is refused. It parses once,
+reports every mistake in the query up front, and matching can't fail.
+
+```rust
+use serde_json::json;
+use sift_rs::strict::Filter;
+
+let filter = Filter::parse(&json!({
+    "level": "ERROR",
+    "$or": [{ "text": { "$regex": "timeout", "$options": "i" } }, { "code": { "$gte": 500 } }]
+}))?;
+assert!(filter.matches(&json!({ "level": "ERROR", "code": 503 })));
 ```
 
 ### Docker Deployment
