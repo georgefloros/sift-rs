@@ -1,3 +1,4 @@
+#![cfg(feature = "where")]
 use sift_rs::sift;
 use serde_json::json;
 

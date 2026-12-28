@@ -112,6 +112,26 @@ impl Query {
     /// Parse a single condition value
     fn parse_condition(value: &Value) -> SiftResult<QueryCondition> {
         match value {
+            Value::Object(obj) if obj.contains_key("$options") => {
+                // The options belong to $regex: write them in front of the pattern
+                let mut obj = obj.clone();
+                let options = obj.remove("$options");
+                match (options, obj.get_mut("$regex")) {
+                    (Some(Value::String(o)), Some(Value::String(pattern)))
+                        if o.chars().all(|c| "imsx".contains(c)) =>
+                    {
+                        if !o.is_empty() {
+                            *pattern = format!("(?{}){}", o, pattern);
+                        }
+                    }
+                    _ => {
+                        return Err(SiftError::InvalidQuery(
+                            "$options needs $regex, and can have i, m, s and x".to_string(),
+                        ))
+                    }
+                }
+                Self::parse_condition(&Value::Object(obj))
+            }
             Value::Object(obj) => {
                 let mut operations = HashMap::new();
                 let mut has_operators = false;
@@ -279,7 +299,9 @@ impl Operation for FieldOperation {
         // Handle dot notation field paths
         if self.field_path.contains('.') {
             let mut found_match = false;
+            let mut found_field = false;
             utils::walk_array_values(value, &self.field_path, |field_value| {
+                found_field = true;
                 if let Ok(result) = self.operation.test(field_value, None, None) {
                     if result {
                         found_match = true;
@@ -288,6 +310,10 @@ impl Operation for FieldOperation {
                 }
                 false // Continue walking
             });
+            if !found_field {
+                // Field doesn't exist - let the operation decide, as for a simple field
+                return self.operation.test(&Value::Null, None, None);
+            }
             return Ok(found_match);
         }
 
